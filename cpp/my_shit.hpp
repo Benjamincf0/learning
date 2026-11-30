@@ -1,3 +1,4 @@
+#include <functional>
 #include <ostream>
 
 namespace my_shit {
@@ -38,7 +39,10 @@ public:
   // needed for const vectors such as in my print overload fn.
   const T &operator[](std::size_t i) const { return buffer[i]; }
 
-  ~vector() { delete[] buffer; }
+  ~vector() { 
+    // TODO: Also free all objects!!
+    delete[] buffer; 
+  }
 };
 
 template <typename T>
@@ -52,5 +56,31 @@ std::ostream &operator<<(std::ostream &out, const vector<T> &vec) {
   out << ']';
   return out;
 }
+
+
+template <typename Key, typename Value>
+class unordered_map {
+  int num_buckets = 10;
+  int _size;
+  vector<std::pair<Key, Value>>* buckets = new vector<std::pair<Key, Value>>[num_buckets];
+  std::hash<Key> hasher;
+
+public:
+  unordered_map() {
+  }
+
+  Value& operator[](Key key) { 
+    // we have to assign an empty value to this key, and return a mutable ref.
+    int bucket_i = hasher(key) % num_buckets;
+    Value& val = Value{};
+    buckets[bucket_i].push_back(std::pair<Key, Value>{key, val});
+    return val;
+  }
+
+  ~unordered_map() {
+    delete[] buckets;
+  }
+};
+
 
 } // namespace my_shit
