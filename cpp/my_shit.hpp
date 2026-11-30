@@ -26,6 +26,7 @@ public:
   }
 
   void pop_back() {
+    // TODO: free any memory as needed.
     if (_size <= 0)
       return;
     _size--;
@@ -34,6 +35,7 @@ public:
   int size() const { return _size; }
 
   T &operator[](std::size_t i) { return buffer[i]; }
+  // needed for const vectors such as in my print overload fn.
   const T &operator[](std::size_t i) const { return buffer[i]; }
 
   ~vector() { delete[] buffer; }
