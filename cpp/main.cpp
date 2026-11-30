@@ -1,7 +1,10 @@
 #include <iostream>
-#include <stdio.h>
+
+void Log(const char* message) {
+    std::cout << message << std::endl;
+}
 
 int main(int argc, char* argv[]) {
-    std::cout << "hello fucking world" << std::endl;
+    Log("hey");
     return 0;
 }
