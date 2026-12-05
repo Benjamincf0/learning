@@ -1,7 +1,7 @@
 #include <functional>
 #include <ostream>
 
-namespace my_shit {
+namespace my_std {
 template <typename T> class vector {
   int _capacity;
   int _size;
@@ -32,6 +32,7 @@ public:
       return;
     _size--;
   }
+
 
   int size() const { return _size; }
 
@@ -72,9 +73,21 @@ public:
   Value& operator[](Key key) { 
     // we have to assign an empty value to this key, and return a mutable ref.
     int bucket_i = hasher(key) % num_buckets;
-    Value& val = Value{};
-    buckets[bucket_i].push_back(std::pair<Key, Value>{key, val});
-    return val;
+
+
+    auto& bucket = buckets[bucket_i];
+    std::pair<Key, Value>* item = nullptr;
+    for (int i = 0; i < bucket.size(); i++) {
+      if (key == bucket[i].first) {
+        item = bucket[i];
+      }
+    }
+
+    if(item == nullptr) {
+      item = Value{};
+      buckets[bucket_i].push_back(item);
+    }
+    return item->second;
   }
 
   ~unordered_map() {
@@ -83,4 +96,14 @@ public:
 };
 
 
-} // namespace my_shit
+template<typename Key, typename Value>
+std::ostream &operator<<(std::ostream &out, unordered_map<Key,Value> &map) {
+  out << '{';
+  for (Key k : map.getKeys()) {
+    out << ", " << k << " : " << map[k];
+  }
+  out << '}';
+  return out;
+}
+
+} // namespace my_std
