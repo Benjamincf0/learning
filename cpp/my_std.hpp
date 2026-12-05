@@ -62,7 +62,7 @@ std::ostream &operator<<(std::ostream &out, const vector<T> &vec) {
 template <typename Key, typename Value>
 class unordered_map {
   int num_buckets = 10;
-  int _size;
+  int _size = 0;
   vector<std::pair<Key, Value>>* buckets = new vector<std::pair<Key, Value>>[num_buckets];
   std::hash<Key> hasher;
 
@@ -79,13 +79,15 @@ public:
     std::pair<Key, Value>* item = nullptr;
     for (int i = 0; i < bucket.size(); i++) {
       if (key == bucket[i].first) {
-        item = bucket[i];
+        item = &bucket[i];
+        break;
       }
     }
 
     if(item == nullptr) {
-      item = Value{};
-      buckets[bucket_i].push_back(item);
+      bucket.push_back({key, Value{}});
+      item = &bucket[bucket.size() - 1];
+      _size++;
     }
     return item->second;
   }
