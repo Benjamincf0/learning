@@ -1,30 +1,25 @@
+#include <cassert>
 #include <iostream>
 #include <thread>
 
+constexpr int INC = 2000;
 
-static bool s_Finished = false;
+static int count = 0;
 
-void DoWork() {
-    using namespace std::literals::chrono_literals;
-
-    std::cout << "started thread id-" << std::this_thread::get_id() << std::endl;
-
-    while (!s_Finished) {
-        std::cout << "working...\n";
-        std::this_thread::sleep_for(1s);
+void increment() {
+    for (int i = 0; i < INC; i++) {
+        count += 1;
     }
 }
 
 int main() {
-    std::thread worker(DoWork);
+    std::thread t1(increment);
+    std::thread t2(increment);
 
-    std::cin.get();
-    s_Finished = true;
+    t1.join();
+    t2.join();
 
-    worker.join();
+    assert(count == 2*INC);
 
-    std::cout << "finished" << std::endl;
-    std::cout << "started thread id-" << std::this_thread::get_id() << std::endl;
-
-    std::cin.get();
+    std::cout << count;
 }
