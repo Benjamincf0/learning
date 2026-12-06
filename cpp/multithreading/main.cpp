@@ -10,11 +10,10 @@ static int count = 0;
 static std::mutex m;
 
 void increment() {
-    m.lock();
+    std::lock_guard<std::mutex> lock(m);
     for (int i = 0; i < INC; i++) {
         count += 1;
     }
-    m.unlock();
 }
 
 int main() {
