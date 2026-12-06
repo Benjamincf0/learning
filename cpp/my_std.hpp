@@ -1,4 +1,6 @@
+#include <cstddef>
 #include <functional>
+#include <memory>
 #include <ostream>
 
 namespace my_std {
@@ -11,26 +13,41 @@ public:
   vector() {
     _capacity = 5;
     _size = 0;
-    buffer = new T[_capacity];
+    buffer = static_cast<T*>(::operator new(_capacity*sizeof(T)));
   }
+
+  // copy constructor
+  vector(const vector& other)
+    : _capacity(other._capacity), _size(other._size),
+      buffer(static_cast<T*>(::operator new(_capacity*sizeof(T)))){
+      std::uninitialized_copy_n(other.buffer, _size, buffer);
+  };
+
+  // move constructor
+  vector(vector&& other)
+    : _capacity(other._capacity), _size(other.size), buffer(other.buffer) {
+      other._capacity = other._size = 0;
+      other.buffer = nullptr;
+  };
 
   void push_back(T item) {
     if (_size == _capacity) {
       _capacity *= 2;
-      T *new_buffer = new T[_capacity];
-      std::copy_n(buffer, _size, new_buffer);
-      delete[] buffer;
+      T* new_buffer = static_cast<T*>(::operator new(_capacity*sizeof(T)));
+      std::uninitialized_move_n(buffer, _size, new_buffer);
+      std::destroy_n(buffer, _size);
+      ::operator delete(buffer);
       buffer = new_buffer;
     }
-    buffer[_size] = item;
+    new (buffer+_size) T(std::move(item)); // placement new
     _size++;
   }
 
   void pop_back() {
-    // TODO: free any memory as needed.
     if (_size <= 0)
       return;
     _size--;
+    (buffer+_size)->~T();
   }
 
 
@@ -41,8 +58,8 @@ public:
   const T &operator[](std::size_t i) const { return buffer[i]; }
 
   ~vector() { 
-    // TODO: Also free all objects!!
-    delete[] buffer; 
+    std::destroy_n(buffer, _size);
+    ::operator delete(buffer);
   }
 };
 
