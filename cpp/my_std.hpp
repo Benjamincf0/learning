@@ -11,9 +11,9 @@ template <typename T> class vector {
 
 public:
   vector() {
-    _capacity = 5;
+    _capacity = 0;
     _size = 0;
-    buffer = static_cast<T*>(::operator new(_capacity*sizeof(T)));
+    buffer = nullptr;
   }
 
   // copy constructor
@@ -24,15 +24,15 @@ public:
   };
 
   // move constructor
-  vector(vector&& other)
-    : _capacity(other._capacity), _size(other.size), buffer(other.buffer) {
+  vector(vector&& other) noexcept
+    : _capacity(other._capacity), _size(other._size), buffer(other.buffer) {
       other._capacity = other._size = 0;
       other.buffer = nullptr;
   };
 
   void push_back(T item) {
     if (_size == _capacity) {
-      _capacity *= 2;
+      _capacity = _capacity == 0 ? 1 : _capacity * 2;
       T* new_buffer = static_cast<T*>(::operator new(_capacity*sizeof(T)));
       std::uninitialized_move_n(buffer, _size, new_buffer);
       std::destroy_n(buffer, _size);
