@@ -1,15 +1,20 @@
 #include <cassert>
 #include <iostream>
+#include <mutex>
 #include <thread>
 
-constexpr int INC = 2000;
+constexpr int INC = 1000000;
 
 static int count = 0;
 
+static std::mutex m;
+
 void increment() {
+    m.lock();
     for (int i = 0; i < INC; i++) {
         count += 1;
     }
+    m.unlock();
 }
 
 int main() {
