@@ -10,8 +10,8 @@ static int count = 0;
 static std::mutex m;
 
 void increment() {
-    std::lock_guard<std::mutex> lock(m);
     for (int i = 0; i < INC; i++) {
+        std::scoped_lock<std::mutex> lock(m);
         count += 1;
     }
 }
